@@ -48,6 +48,7 @@ make build
 
 -   If neither `--output-file` nor `--output-fd` is specified, no output file is saved.
 -   If `--scale`, `--resize-height`, and `--resize-width` are all omitted, the image is not resized.
+-   The output image is limited to 3840x2160: if `--scale`, `--resize-height` or `--resize-width` would produce a larger image, it is shrunk to fit within 3840x2160 with maintaining aspect ratio. For a stream larger than 3840x2160 the limit is the stream's own size: it is not upscaled, but can still be downscaled.
 
 ## Example
 

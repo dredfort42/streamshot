@@ -15,7 +15,7 @@
 ######################################################################
 
 APPLICATION := streamshot
-VERSION     := 1.1.0
+VERSION     := 1.1.1
 
 MACOS       := macos
 LINUX       := linux
@@ -183,12 +183,12 @@ re: clean all
 
 test: build_check $(TST_NAME)
 	@echo "$(GREEN)Running tests...$(NC)"
-	@./$(TST_NAME) 2>/dev/null
-	@if [ $$? -eq 0 ]; then \
+	@if ./$(TST_NAME) 2>/dev/null; then \
 		rm -rf $(TST_BUILD_DIR); \
 		rm -f $(TST_NAME); \
 	else \
 		rm -f $(NAME); \
+		exit 1; \
 	fi
 
 $(TST_NAME): $(TST_OBJS)

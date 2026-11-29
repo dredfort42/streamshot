@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | stream.h
     ::  ::          ::  ::    Created  | 2025-06-06
-          ::::  ::::          Modified | 2025-06-19
+          ::::  ::::          Modified | 2026-11-29
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -21,6 +21,8 @@
 #include "libavformat/avformat.h"
 #include "libswscale/swscale.h"
 #include "options.h"
+
+#define SWS_CONVERT_FLAGS SWS_FAST_BILINEAR  // SwsContext flags for converting frames to RGB24.
 
 typedef struct stream_s
 {

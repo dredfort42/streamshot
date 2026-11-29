@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | scale_image.c
     ::  ::          ::  ::    Created  | 2025-06-19
-          ::::  ::::          Modified | 2025-06-20
+          ::::  ::::          Modified | 2026-11-29
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -77,6 +77,60 @@ float _get_scale_factor(int src_width, int src_height, const options_t* options)
         printf(ANSI_BLUE "Debug:" ANSI_RESET " Scale factor: %.2f\n", sf);
 
     return sf;
+}
+
+/**
+ * @brief Calculates the destination dimensions of a scaled image, limited to the maximum output
+ * size.
+ *
+ * The destination dimensions are the source dimensions multiplied by the scale factor. If they do
+ * not fit within MAX_OUTPUT_WIDTH x MAX_OUTPUT_HEIGHT, they are reduced to fit within these
+ * dimensions while maintaining the aspect ratio. A source image that itself does not fit within
+ * MAX_OUTPUT_WIDTH x MAX_OUTPUT_HEIGHT is never reduced by this limit: its own dimensions are used
+ * as the limit instead, so it is not upscaled.
+ *
+ * @param src_width      The width of the source image (must be > 0).
+ * @param src_height     The height of the source image (must be > 0).
+ * @param scale_factor   The scale factor to apply.
+ * @param dst_width      Pointer to store the destination width.
+ * @param dst_height     Pointer to store the destination height.
+ *
+ * @return 0 on success, -1 on invalid arguments.
+ */
+short _get_scaled_size(int src_width, int src_height, float scale_factor, int* dst_width,
+                       int* dst_height)
+{
+    if (src_width <= 0 || src_height <= 0 || !dst_width || !dst_height)
+    {
+        write_msg_to_fd(STDERR_FILENO, "(f) _get_scaled_size | " ERROR_INVALID_ARGUMENTS "\n");
+        return RTN_ERROR;
+    }
+
+    int max_width = MAX_OUTPUT_WIDTH;
+    int max_height = MAX_OUTPUT_HEIGHT;
+    if (src_width > max_width || src_height > max_height)
+    {
+        max_width = src_width;
+        max_height = src_height;
+    }
+
+    *dst_width = (int)(src_width * scale_factor);
+    *dst_height = (int)(src_height * scale_factor);
+    if (*dst_width <= max_width && *dst_height <= max_height)
+        return RTN_SUCCESS;
+
+    if ((long long)max_width * src_height <= (long long)max_height * src_width)
+    {
+        *dst_width = max_width;
+        *dst_height = (int)((long long)src_height * max_width / src_width);
+    }
+    else
+    {
+        *dst_width = (int)((long long)src_width * max_height / src_height);
+        *dst_height = max_height;
+    }
+
+    return RTN_SUCCESS;
 }
 
 /**
@@ -150,8 +204,14 @@ short _scale_image(image_t* raw_image, const options_t* options)
     else if (scale_factor == DEFAULT_SCALE_FACTOR)
         return RTN_SUCCESS;
 
-    int dst_width = (int)(raw_image->width * scale_factor);
-    int dst_height = (int)(raw_image->height * scale_factor);
+    int dst_width = 0;
+    int dst_height = 0;
+    if (_get_scaled_size(raw_image->width, raw_image->height, scale_factor, &dst_width,
+                         &dst_height))
+        return RTN_ERROR;
+    else if (dst_width == raw_image->width && dst_height == raw_image->height)
+        return RTN_SUCCESS;
+
     if (dst_width <= 0 || dst_height <= 0)
     {
         write_msg_to_fd(STDERR_FILENO,
@@ -159,8 +219,12 @@ short _scale_image(image_t* raw_image, const options_t* options)
         return RTN_ERROR;
     }
 
-    if (dst_width < MIN_RESIZE_WIDTH || dst_width > MAX_RESIZE_WIDTH ||
-        dst_height < MIN_RESIZE_HEIGHT || dst_height > MAX_RESIZE_HEIGHT)
+    // A size reduced by the output limit is valid by construction, even when a side of a very narrow
+    // image drops below the minimum; the range check applies to the size that was asked for.
+    int limited = dst_width != (int)(raw_image->width * scale_factor) ||
+                  dst_height != (int)(raw_image->height * scale_factor);
+    if (!limited && (dst_width < MIN_RESIZE_WIDTH || dst_width > MAX_RESIZE_WIDTH ||
+                     dst_height < MIN_RESIZE_HEIGHT || dst_height > MAX_RESIZE_HEIGHT))
     {
         write_msg_to_fd(STDERR_FILENO,
                         "(f) _scale_image | " ERROR_INVALID_DESTINATION_DIMENSIONS "\n");

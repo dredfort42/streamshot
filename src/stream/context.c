@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | context.c
     ::  ::          ::  ::    Created  | 2025-06-16
-          ::::  ::::          Modified | 2025-06-19
+          ::::  ::::          Modified | 2026-11-29
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -128,7 +128,8 @@ short _init_sws_context(stream_t* stream, const options_t* options)
 
     AVStream* av_stream = stream->format_context->streams[stream->video_stream_index];
     AVCodecParameters* codecpar = av_stream->codecpar;
-    if (!codecpar)
+    if (!codecpar || codecpar->width <= 0 || codecpar->height <= 0 ||
+        codecpar->format == AV_PIX_FMT_NONE)
     {
         write_msg_to_fd(STDERR_FILENO,
                         "(f) _init_sws_context | " ERROR_NO_CODEC_PARAMETERS_FOUND "\n");
@@ -137,7 +138,7 @@ short _init_sws_context(stream_t* stream, const options_t* options)
 
     stream->sws_context =
         sws_getContext(codecpar->width, codecpar->height, codecpar->format, codecpar->width,
-                       codecpar->height, AV_PIX_FMT_RGB24, SWS_FAST_BILINEAR, NULL, NULL, NULL);
+                       codecpar->height, AV_PIX_FMT_RGB24, SWS_CONVERT_FLAGS, NULL, NULL, NULL);
 
     if (!stream->sws_context)
     {

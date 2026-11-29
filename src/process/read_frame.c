@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | read_frame.c
     ::  ::          ::  ::    Created  | 2025-06-19
-          ::::  ::::          Modified | 2025-06-28
+          ::::  ::::          Modified | 2026-11-29
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -92,7 +92,8 @@ short _read_frame(stream_t* stream, process_t* process, const options_t* options
         if (ret < 0)
         {
             write_msg_to_fd(STDERR_FILENO, "(f) _read_frame | " ERROR_FAILED_TO_SEND_PACKET "\n");
-            return RTN_ERROR;
+            av_packet_unref(process->av_packet);
+            return ret == AVERROR(ENOMEM) ? RTN_ERROR : RTN_SUCCESS;
         }
 
         while (ret >= 0)
@@ -116,9 +117,20 @@ short _read_frame(stream_t* stream, process_t* process, const options_t* options
             else if (!process->got_first_i_frame)
                 continue;
 
-            sws_scale(stream->sws_context, (const uint8_t* const*)process->video_frame->data,
-                      process->video_frame->linesize, 0, stream->codec_context->height,
-                      process->image_frame->data, process->image_frame->linesize);
+            AVFrame* frame = process->video_frame;
+            stream->sws_context = sws_getCachedContext(
+                stream->sws_context, frame->width, frame->height, frame->format,
+                process->image_frame->width, process->image_frame->height, AV_PIX_FMT_RGB24,
+                SWS_CONVERT_FLAGS, NULL, NULL, NULL);
+            if (!stream->sws_context ||
+                sws_scale(stream->sws_context, (const uint8_t* const*)frame->data, frame->linesize,
+                          0, frame->height, process->image_frame->data,
+                          process->image_frame->linesize) != process->image_frame->height)
+            {
+                write_msg_to_fd(STDERR_FILENO,
+                                "(f) _read_frame | " ERROR_FAILED_TO_CONVERT_IMAGE "\n");
+                continue;
+            }
 
             for (size_t i = 0; process->image_frame->data[0] && i < process->image_size; ++i)
                 process->sum_buffer[i] += (unsigned long long)process->image_frame->data[0][i];

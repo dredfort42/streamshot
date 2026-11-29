@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | options.h
     ::  ::          ::  ::    Created  | 2025-06-05
-          ::::  ::::          Modified | 2025-06-20
+          ::::  ::::          Modified | 2026-11-29
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -33,6 +33,8 @@
 #define MAX_RESIZE_HEIGHT 10800                 // Maximum resize height.
 #define MIN_RESIZE_WIDTH 192                    // Minimum resize width.
 #define MAX_RESIZE_WIDTH 19200                  // Maximum resize width.
+#define MAX_OUTPUT_HEIGHT 2160                  // Maximum output image height.
+#define MAX_OUTPUT_WIDTH 3840                   // Maximum output image width.
 #define DEFAULT_DEBUG_STEP 100                  // Default interval for saving debug files.
 #define DEFAULT_DEBUG_DIR "./debug_files"       // Default directory for debug files.
 

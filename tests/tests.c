@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | tests.c
     ::  ::          ::  ::    Created  | 2025-06-09
-          ::::  ::::          Modified | 2025-06-28
+          ::::  ::::          Modified | 2026-11-29
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -37,6 +37,9 @@ int main()
     failed += test_ppm_image();
     failed += test_parse_args();
     failed += test_validate_options();
+    failed += test_scale_image();
+    failed += test_context();
+    failed += test_raw_image();
 
     printf("\n");
     if (failed)
@@ -44,5 +47,5 @@ int main()
     else
         printf(ANSI_GREEN "All tests passed successfully.\n" ANSI_RESET);
 
-    return 0;
+    return failed ? 1 : 0;
 }
