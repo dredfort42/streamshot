@@ -7,7 +7,7 @@
 #    ::::::::::::::::::::::                                          #
 #    ::  ::::::::::::::  ::    File     | Makefile                   #
 #    ::  ::          ::  ::    Created  | 2025-06-05                 #
-#          ::::  ::::          Modified | 2025-06-29                 #
+#          ::::  ::::          Modified | 2026-11-29                 #
 #                                                                    #
 #    GitHub:   https://github.com/dredfort42                         #
 #    LinkedIn: https://linkedin.com/in/novikov-da                    #
@@ -15,7 +15,7 @@
 ######################################################################
 
 APPLICATION := streamshot
-VERSION     := 1.0.1
+VERSION     := 1.1.0
 
 MACOS       := macos
 LINUX       := linux
@@ -24,7 +24,7 @@ UNSUPPORTED := unsupported
 ZLIB_V      := zlib-1.3.1
 LIBPNG_V    := libpng-1.6.49
 LIBJPEG_V   := jpegsrc.v9f
-FFMPEG_V    := ffmpeg-7.1.1
+FFMPEG_V    := ffmpeg-9.1
 
 # Platform detection
 UNAME_S     := $(shell uname -s)
@@ -89,8 +89,9 @@ LDFLAGS     := -L$(ZLIB_DIR)/lib \
 
 # Platform-specific libraries
 ifeq ($(PLATFORM),$(MACOS))
-	INCLUDES    += -I/usr/local/opt/ffmpeg/include
-	LDFLAGS     += -L/usr/local/opt/ffmpeg/lib
+	BREW_FFMPEG := $(shell brew --prefix ffmpeg)
+	INCLUDES    += -I$(BREW_FFMPEG)/include
+	LDFLAGS     += -L$(BREW_FFMPEG)/lib
 else ifeq ($(PLATFORM),$(LINUX))
 	INCLUDES    += -I$(FFMPEG_DIR)/include
 	LDFLAGS     += -L$(FFMPEG_DIR)/lib
@@ -261,7 +262,7 @@ check_zlib_exists:
 		cd $(OS_LIB_DIR) && \
 		if [ ! -d zlib_tmp ]; then \
 			echo "$(BLUE)Downloading zlib source code...$(NC)"; \
-			curl -LO https://zlib.net/$(ZLIB_V).tar.gz && \
+			curl -LO https://zlib.net/fossils/$(ZLIB_V).tar.gz && \
 			tar xzf $(ZLIB_V).tar.gz && \
 			mv $(ZLIB_V) zlib_tmp && \
 			rm -f $(ZLIB_V).tar.gz; \
@@ -394,7 +395,6 @@ check_ffmpeg_exists:
 			--disable-swscale-alpha \
 			--disable-avdevice \
 			--disable-swresample \
-			--disable-postproc \
 			--disable-shared \
 			--disable-doc \
 			--disable-programs; \
