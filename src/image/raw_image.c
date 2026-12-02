@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | raw_image.c
     ::  ::          ::  ::    Created  | 2025-06-19
-          ::::  ::::          Modified | 2026-11-29
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -18,24 +18,24 @@
 
 #include "errors.h"
 #include "process.h"
-#include "stream.h"
 #include "utilities.h"
 
 /**
- * @brief Initializes a image_t structure using the provided process, stream, and options.
+ * @brief Initializes a image_t structure using the provided process and options.
  *
  * This function allocates and initializes a image_t object based on the image size
- * specified in the process, and the width and height of the process image frame.
+ * specified in the process, and the width and height of the process image frame. Its pixels are
+ * the average of the frames summed during the exposure.
  *
- * @param process   Pointer to the process_t structure containing image frame, size and sum buffer.
- * @param stream    Pointer to the stream_t structure containing frame count.
+ * @param process   Pointer to the process_t structure containing image frame, size, sum buffer
+ *                  and the number of frames summed.
  * @param options   Pointer to the options_t structure for debug output.
  *
  * @return          Pointer to the initialized image_t on success, or NULL on failure.
  */
-image_t* _init_raw_image(const process_t* process, const stream_t* stream, const options_t* options)
+image_t* _init_raw_image(const process_t* process, const options_t* options)
 {
-    if (!process || !process->image_frame || !stream || !options)
+    if (!process || !process->image_frame || !options)
     {
         write_msg_to_fd(STDERR_FILENO, "(f) _init_raw_image | " ERROR_INVALID_ARGUMENTS "\n");
         return NULL;
@@ -61,14 +61,14 @@ image_t* _init_raw_image(const process_t* process, const stream_t* stream, const
     raw_image->width = process->image_frame->width;
     raw_image->height = process->image_frame->height;
 
-    if (stream->number_of_frames_to_read == 0)
+    if (process->received_frames == 0)
     {
         write_msg_to_fd(STDERR_FILENO, "(f) _init_raw_image | " ERROR_NO_FRAMES_TO_READ "\n");
         goto error;
     }
 
     for (size_t i = 0; i < process->image_size; ++i)
-        raw_image->data[i] = (uint8_t)(process->sum_buffer[i] / stream->number_of_frames_to_read);
+        raw_image->data[i] = (uint8_t)(process->sum_buffer[i] / process->received_frames);
 
     if (options->debug)
     {

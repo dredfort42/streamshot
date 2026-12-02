@@ -19,7 +19,6 @@
 
 #include "errors.h"
 #include "process.h"
-#include "stream.h"
 #include "utilities.h"
 
 #define T_WIDTH 4
@@ -27,8 +26,7 @@
 #define T_SIZE (T_WIDTH * T_HEIGHT * RGB_BYTES_PER_PIXEL)
 #define T_FRAMES 2
 
-image_t* _init_raw_image(const process_t* process, const stream_t* stream,
-                         const options_t* options);
+image_t* _init_raw_image(const process_t* process, const options_t* options);
 
 int test_raw_image(void)
 {
@@ -40,19 +38,14 @@ int test_raw_image(void)
     process.image_frame = av_frame_alloc();
     process.image_size = T_SIZE;
     process.sum_buffer = sum_buffer;
-
-    // The codec context reports a different size, as after a resolution change mid-stream.
-    stream_t stream;
-    memset(&stream, 0, sizeof(stream));
-    stream.codec_context = avcodec_alloc_context3(NULL);
-    stream.number_of_frames_to_read = T_FRAMES;
+    process.received_frames = T_FRAMES;
 
     options_t options;
     memset(&options, 0, sizeof(options));
 
     image_t* image = NULL;
     int failed = 0;
-    if (!process.image_frame || !stream.codec_context)
+    if (!process.image_frame)
     {
         printf("[" ANSI_RED "KO" ANSI_RESET "] (f) test_raw_image: memory allocation failed\n");
         failed = 1;
@@ -61,10 +54,8 @@ int test_raw_image(void)
 
     process.image_frame->width = T_WIDTH;
     process.image_frame->height = T_HEIGHT;
-    stream.codec_context->width = T_WIDTH * 2;
-    stream.codec_context->height = T_HEIGHT * 2;
 
-    image = _init_raw_image(&process, &stream, &options);
+    image = _init_raw_image(&process, &options);
     failed = !image || image->width != T_WIDTH || image->height != T_HEIGHT ||
              image->size != T_SIZE;
     for (size_t i = 0; !failed && i < T_SIZE; ++i) failed = image->data[i] != i;
@@ -78,9 +69,19 @@ int test_raw_image(void)
                "] (f) _init_raw_image: image frame size test passed | expected %dx%d average\n",
                T_WIDTH, T_HEIGHT);
 
+    // Nothing was summed: there is no average.
+    process.received_frames = 0;
+    image_t* empty = _init_raw_image(&process, &options);
+    if (empty)
+    {
+        printf("[" ANSI_RED "KO" ANSI_RESET
+               "] (f) _init_raw_image: no frames test failed | expected NULL\n");
+        free_image(empty);
+        failed = 1;
+    }
+
 end:
     free_image(image);
     av_frame_free(&process.image_frame);
-    avcodec_free_context(&stream.codec_context);
     return failed;
 }

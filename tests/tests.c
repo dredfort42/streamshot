@@ -41,6 +41,7 @@ int main()
     failed += test_context();
     failed += test_raw_image();
     failed += test_stream_info();
+    failed += test_exposure();
 
     printf("\n");
     if (failed)

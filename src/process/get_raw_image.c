@@ -22,53 +22,51 @@
 #include "utilities.h"
 
 process_t* _init_process(const stream_t* stream, const options_t* options);
-image_t* _init_raw_image(const process_t* process, const stream_t* stream,
-                         const options_t* options);
+image_t* _init_raw_image(const process_t* process, const options_t* options);
 short _calculate_limits(stream_t* stream, const options_t* options);
 short _read_frame(stream_t* stream, process_t* process, const options_t* options);
 short _scale_image(image_t* raw_image, const options_t* options);
 
 /**
- * @brief Checks the status of the image processing operation.
+ * @brief Checks that the exposure is complete.
  *
- * This function verifies whether the given process has successfully received
- * the required number of frames from the stream. If the process or stream
- * pointers are invalid, or if the number of received frames is less than
- * the expected number, an error code is returned.
+ * Otherwise the stream failed or ended before the first I-frame, or before the exposure was over;
+ * a read that failed, even after a stall past the end of the exposure, fails it.
  *
- * @param process Pointer to the process_t structure containing process state.
- * @param stream Pointer to the stream_t structure containing stream parameters.
+ * @param process  Pointer to the process_t structure containing process state.
+ * @param options  Pointer to the options_t structure containing the exposure time.
  *
- * @return 0 if the required number of frames were processed, -1 otherwise.
+ * @return 0 if the exposure is complete, -1 otherwise.
  */
-static short _check_process_status(const process_t* process, const stream_t* stream)
+static short _check_process_status(const process_t* process, const options_t* options)
 {
-    if (!process || !stream)
+    if (!process || !options)
     {
         write_msg_to_fd(STDERR_FILENO, "(f) _check_process_status | " ERROR_INVALID_ARGUMENTS "\n");
         return RTN_ERROR;
     }
 
-    if (process->received_frames < stream->number_of_frames_to_read)
-    {
-        char error_msg[512];
-        if (process->stream_read_status < 0)
-            snprintf(error_msg, sizeof(error_msg),
-                     "(f) _check_process_status | Camera connection lost or error occurred "
-                     "(av_read_frame returned %d; processed %llu out of %u frames).\n",
-                     process->stream_read_status, process->received_frames,
-                     stream->number_of_frames_to_read);
-        else
-            snprintf(error_msg, sizeof(error_msg),
-                     "(f) _check_process_status | Stream ended before enough frames were processed "
-                     "(%llu out of %u frames).\n",
-                     process->received_frames, stream->number_of_frames_to_read);
+    if (process->exposure_done)
+        return RTN_SUCCESS;
 
-        write_msg_to_fd(STDERR_FILENO, error_msg);
-        return RTN_ERROR;
-    }
+    char error_msg[512];
+    if (process->stream_read_status < 0)
+        snprintf(error_msg, sizeof(error_msg),
+                 "(f) _check_process_status | Camera connection lost or error occurred "
+                 "(av_read_frame returned %d; %llu frames of a %d s exposure processed).\n",
+                 process->stream_read_status, process->received_frames, options->exposure_sec);
+    else if (process->received_frames == 0)
+        snprintf(error_msg, sizeof(error_msg),
+                 "(f) _check_process_status | No I-frame received within %d s.\n",
+                 I_FRAME_TIMEOUT_SEC);
+    else
+        snprintf(error_msg, sizeof(error_msg),
+                 "(f) _check_process_status | Stream ended before the %d s exposure was over "
+                 "(%llu frames processed).\n",
+                 options->exposure_sec, process->received_frames);
 
-    return RTN_SUCCESS;
+    write_msg_to_fd(STDERR_FILENO, error_msg);
+    return RTN_ERROR;
 }
 
 /**
@@ -147,14 +145,13 @@ image_t* get_raw_image(options_t* options, short* stream_too_large)
         printf(ANSI_BLUE "Debug:" ANSI_RESET " Starting to read %u frames from RTSP stream...\n",
                stream->number_of_frames_to_read);
 
-    while (process->received_frames < stream->number_of_frames_to_read &&
-           time_now_in_microseconds() < stream->stop_reading_at &&
+    while (exposure_keep_reading(process, stream->stop_reading_at, time_now_in_microseconds()) &&
            !_read_frame(stream, process, options));
 
-    if (_check_process_status(process, stream))
+    if (_check_process_status(process, options))
         goto error;
 
-    image_t* raw_image = _init_raw_image(process, stream, options);
+    image_t* raw_image = _init_raw_image(process, options);
     if (!raw_image)
     {
         write_msg_to_fd(STDERR_FILENO, "(f) get_raw_image | " ERROR_FAILED_TO_INIT_RAW_IMAGE "\n");

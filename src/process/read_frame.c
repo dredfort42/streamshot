@@ -117,9 +117,8 @@ short _read_frame(stream_t* stream, process_t* process, const options_t* options
             else if (!process->got_first_i_frame)
                 continue;
 
-            // The average divides by number_of_frames_to_read, and the sum buffer holds no more.
-            if (process->received_frames >= stream->number_of_frames_to_read)
-                continue;
+            if (process->exposure_done)
+                continue;  // Drain the decoder: the frames after the exposure are not summed.
 
             AVFrame* frame = process->video_frame;
             stream->sws_context = sws_getCachedContext(
@@ -136,10 +135,9 @@ short _read_frame(stream_t* stream, process_t* process, const options_t* options
                 continue;
             }
 
-            for (size_t i = 0; process->image_frame->data[0] && i < process->image_size; ++i)
-                process->sum_buffer[i] += process->image_frame->data[0][i];
-
-            process->received_frames++;
+            if (!exposure_add_frame(process, time_now_in_microseconds(), options->exposure_sec,
+                                    stream->number_of_frames_to_read))
+                continue;
 
             if (options->debug)
             {

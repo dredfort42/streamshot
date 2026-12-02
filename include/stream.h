@@ -32,7 +32,7 @@ typedef struct stream_s
     AVCodecContext* codec_context;          // Codec context for decoding the video stream.
     struct SwsContext* sws_context;         // SwsContext for scaling and converting pixel formats.
     unsigned int number_of_frames_to_read;  // Number of frames to read from the stream.
-    long long stop_reading_at;              // Timestamp to stop reading frames (in microseconds).
+    long long stop_reading_at;              // Deadline for the first I-frame (in microseconds).
 } stream_t;
 
 stream_t* get_stream(options_t* options);

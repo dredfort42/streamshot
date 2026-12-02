@@ -80,12 +80,11 @@ short _number_of_frames_to_read(stream_t* stream, const options_t* options)
 }
 
 /**
- * @brief Calculates and sets the timestamp at which reading from the stream should stop.
+ * @brief Sets the deadline for the first I-frame.
  *
- * This function determines the stop time for reading from the given stream based on the provided
- * options. If the exposure time is zero, it uses a default timeout (I_FRAME_TIMEOUT_SEC). If the
- * exposure time is positive, it adds the exposure time and network jitter to the timeout. If the
- * exposure time is negative, it writes an error message to STDERR.
+ * The first I-frame has to arrive within I_FRAME_TIMEOUT_SEC. The exposure itself ends by its frame
+ * count or by its real time (see exposure.c), so it needs no deadline here. If the exposure time is
+ * negative, it writes an error message to STDERR.
  *
  * @param stream   Pointer to the stream_t structure containing stream information.
  * @param options  Pointer to the options_t structure containing configuration options.
@@ -100,27 +99,14 @@ short _stop_reading_at(stream_t* stream, const options_t* options)
         return RTN_ERROR;
     }
 
-    double fps = DEFAULT_FPS;
-    unsigned int number_of_frames_to_read = 0;
-    if (stream->number_of_frames_to_read > 0)
-        number_of_frames_to_read = stream->number_of_frames_to_read;
-    else
-        number_of_frames_to_read = (unsigned int)(options->exposure_sec * fps + 0.5);
-
-    if (!options->exposure_sec)
-        stream->stop_reading_at =
-            time_now_in_microseconds() + (long long)(I_FRAME_TIMEOUT_SEC * 1000000);
-    else if (options->exposure_sec > 0)
-        stream->stop_reading_at =
-            time_now_in_microseconds() +
-            (long long)((I_FRAME_TIMEOUT_SEC + options->exposure_sec +
-                         FRAME_DELIVERY_LATENCY_SEC * number_of_frames_to_read) *
-                        1000000);
-    else
+    if (options->exposure_sec < 0)
     {
         write_msg_to_fd(STDERR_FILENO, "(f) _stop_reading_at | " ERROR_INVALID_EXPOSURE "\n");
         return RTN_ERROR;
     }
+
+    stream->stop_reading_at =
+        time_now_in_microseconds() + (long long)(I_FRAME_TIMEOUT_SEC * 1000000);
 
     if (options->debug)
         printf(ANSI_BLUE "Debug:" ANSI_RESET " Stop reading at: %lld microseconds\n",

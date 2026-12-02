@@ -60,6 +60,8 @@ process_t* _init_process(const stream_t* stream, const options_t* options)
     process->sum_buffer = NULL;
     process->image_size = 0;
     process->received_frames = 0;
+    process->exposure_ends_at = 0;
+    process->exposure_done = 0;
     process->got_first_i_frame = 0;
     process->stream_read_status = 0;
 

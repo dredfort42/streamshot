@@ -25,7 +25,6 @@
 /* Default settings */
 #define DEFAULT_FPS 25.0f                // Default frame rate for video streams if not specified.
 #define I_FRAME_TIMEOUT_SEC 60           // Maximum timeout for I-frames in seconds (1 minute).
-#define FRAME_DELIVERY_LATENCY_SEC 0.3f  // Frame delivery latency in seconds (0.3 seconds).
 #define RGB_BYTES_PER_PIXEL 3            // Number of bytes per pixel in RGB format.
 #define MAX_FRAMES_TO_SUM (UINT32_MAX / UINT8_MAX)  // Frames the uint32_t sum buffer can hold.
 
@@ -44,7 +43,9 @@ typedef struct process_s
     size_t image_size;                   // Calculated size of the image in bytes.
     uint8_t* buffer;                     // Pointer to the buffer for storing the RGB image data.
     uint32_t* sum_buffer;                // Sums of pixel values over at most MAX_FRAMES_TO_SUM frames.
-    unsigned long long received_frames;  // Number of frames received from the stream.
+    unsigned long long received_frames;  // Number of frames added to the sums.
+    long long exposure_ends_at;          // When the exposure ends, in microseconds.
+    short exposure_done;                 // Flag indicating that the exposure is complete.
     short got_first_i_frame;             // Flag indicating if the first I-frame has been received.
     int stream_read_status;              // Status of the stream reading (0: success, < 0: error).
 } process_t;
@@ -63,6 +64,10 @@ image_t* get_ppm_image(const uint8_t* data, size_t size, int width, int height);
 image_t* get_jpg_image(const uint8_t* data, size_t size, int width, int height, short quality);
 image_t* get_png_image(const uint8_t* data, size_t size, int width, int height, short quality);
 void free_process(process_t* process);
+short exposure_add_frame(process_t* process, long long now_us, int exposure_sec,
+                         unsigned int frames_to_read);
+short exposure_keep_reading(process_t* process, long long first_frame_deadline_us,
+                            long long now_us);
 void free_image(image_t* image);
 
 #endif  // PROCESS_H

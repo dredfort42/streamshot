@@ -35,5 +35,6 @@ int test_scale_image(void);
 int test_context(void);
 int test_raw_image(void);
 int test_stream_info(void);
+int test_exposure(void);
 
 #endif  // TESTS_H

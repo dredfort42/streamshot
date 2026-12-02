@@ -51,6 +51,7 @@ make build
 -   If `--scale`, `--resize-height`, and `--resize-width` are all omitted, the image is not resized.
 -   Once the stream is open, the worker reports its frame size and codec on stderr in one line, `stream: width=<int> height=<int> codec=<name>` (for example `stream: width=1920 height=1080 codec=h264`). The streamshoter service reads it to learn how much memory a stream needs.
 -   Exit codes: `0` — success; `1` — error; `3` — the stream's frame has more pixels than `--max-pixels`.
+-   The exposure starts with the first I-frame and takes `--exposure` × the stream's declared frame rate frames, but never longer than `--exposure` seconds of real time. All frames in it are averaged: a camera that sends fewer frames than it declares (at night, for example) or a slow network gives fewer frames to average, not a longer read.
 -   The output image is limited to 3840x2160: if `--scale`, `--resize-height` or `--resize-width` would produce a larger image, it is shrunk to fit within 3840x2160 with maintaining aspect ratio. For a stream larger than 3840x2160 the limit is the stream's own size: it is not upscaled, but can still be downscaled.
 
 ## Example
