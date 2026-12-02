@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | usage.c
     ::  ::          ::  ::    Created  | 2025-06-05
-          ::::  ::::          Modified | 2025-06-20
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -89,6 +89,16 @@ void print_help(const char* prog_name)
 
     printf("  -q, --image-quality   <uint>     Image quality (%u to %u)\n", MIN_IMAGE_QUALITY,
            MAX_IMAGE_QUALITY);
+
+    printf(
+        "      --max-pixels      <uint>     Refuse a stream whose frame has more pixels "
+        "(default: %d, no limit).\n",
+        DEFAULT_MAX_PIXELS);
+
+    printf(
+        "                                   The refusal comes before the frame buffers are "
+        "allocated, with exit code %d.\n",
+        MAIN_STREAM_TOO_LARGE_CODE);
 
     printf(
         "  -d, --debug                      Enable debug mode to print additional information\n");

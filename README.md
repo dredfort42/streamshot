@@ -38,6 +38,7 @@ make build
 | `-w, --resize-width <uint>`    | Resize to fit specified width, maintaining aspect ratio (min: 192, max: 19200).                                                       |
 |                                | If both `--resize-height` and `--resize-width` are set image is resized to fit within these dimensions with maintaining aspect ratio. |
 | `-q, --image-quality <uint>`   | Image quality (min: 0, max: 100, default: 95).                                                                                        |
+| `    --max-pixels <uint>`      | Refuse a stream whose frame has more pixels (default: 0, no limit), before the frame buffers are allocated.                           |
 | `-d, --debug`                  | Enable debug mode to print additional information.                                                                                    |
 | `    --debug-step <uint>`      | Save debug file every N steps (default: 100, requires debug mode).                                                                    |
 | `    --debug-dir <string>`     | Directory for debug files (default: `./debug_files`, requires debug mode).                                                            |
@@ -48,6 +49,8 @@ make build
 
 -   If neither `--output-file` nor `--output-fd` is specified, no output file is saved.
 -   If `--scale`, `--resize-height`, and `--resize-width` are all omitted, the image is not resized.
+-   Once the stream is open, the worker reports its frame size and codec on stderr in one line, `stream: width=<int> height=<int> codec=<name>` (for example `stream: width=1920 height=1080 codec=h264`). The streamshoter service reads it to learn how much memory a stream needs.
+-   Exit codes: `0` — success; `1` — error; `3` — the stream's frame has more pixels than `--max-pixels`.
 -   The output image is limited to 3840x2160: if `--scale`, `--resize-height` or `--resize-width` would produce a larger image, it is shrunk to fit within 3840x2160 with maintaining aspect ratio. For a stream larger than 3840x2160 the limit is the stream's own size: it is not upscaled, but can still be downscaled.
 
 ## Example

@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | options.h
     ::  ::          ::  ::    Created  | 2025-06-05
-          ::::  ::::          Modified | 2026-11-29
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -37,6 +37,7 @@
 #define MAX_OUTPUT_WIDTH 3840                   // Maximum output image width.
 #define DEFAULT_DEBUG_STEP 100                  // Default interval for saving debug files.
 #define DEFAULT_DEBUG_DIR "./debug_files"       // Default directory for debug files.
+#define DEFAULT_MAX_PIXELS 0                    // Default frame size limit in pixels (0: no limit).
 
 /* Enum for supported image formats */
 typedef enum image_format_e
@@ -69,6 +70,7 @@ typedef struct options_s
     int resize_height;             // Resize to fit specified height.
     int resize_width;              // Resize to fit specified width.
     int image_quality;             // Image quality (0 to 100).
+    long long max_pixels;          // Refuse a stream whose frame has more pixels (0: no limit).
     char debug;                    // Debug mode: print debug information (0: off, 1: on).
     int debug_step;                // Save debug file every N steps.
     char* debug_dir;               // Directory for debug files (default: ./debug_files).

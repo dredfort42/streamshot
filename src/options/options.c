@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | options.c
     ::  ::          ::  ::    Created  | 2025-06-05
-          ::::  ::::          Modified | 2025-06-29
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -57,6 +57,7 @@ static options_t* _init_options(void)
     options->resize_height = 0;
     options->resize_width = 0;
     options->image_quality = DEFAULT_IMAGE_QUALITY;
+    options->max_pixels = DEFAULT_MAX_PIXELS;
     options->debug = 0;
     options->debug_step = DEFAULT_DEBUG_STEP;
     options->debug_dir = strdup(DEFAULT_DEBUG_DIR);

@@ -15,7 +15,7 @@
 ######################################################################
 
 APPLICATION := streamshot
-VERSION     := 1.1.1
+VERSION     := 1.1.2
 
 MACOS       := macos
 LINUX       := linux

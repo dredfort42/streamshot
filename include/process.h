@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | process.h
     ::  ::          ::  ::    Created  | 2025-06-06
-          ::::  ::::          Modified | 2025-06-20
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -17,6 +17,8 @@
 #ifndef PROCESS_H
 #define PROCESS_H
 
+#include <stdint.h>
+
 #include "libavcodec/avcodec.h"
 #include "options.h"
 
@@ -25,6 +27,7 @@
 #define I_FRAME_TIMEOUT_SEC 60           // Maximum timeout for I-frames in seconds (1 minute).
 #define FRAME_DELIVERY_LATENCY_SEC 0.3f  // Frame delivery latency in seconds (0.3 seconds).
 #define RGB_BYTES_PER_PIXEL 3            // Number of bytes per pixel in RGB format.
+#define MAX_FRAMES_TO_SUM (UINT32_MAX / UINT8_MAX)  // Frames the uint32_t sum buffer can hold.
 
 /* Quality settings for image scaling */
 #define QUALITY_FAST_BILINEAR 20  // Prioritizing speed over quality.
@@ -40,7 +43,7 @@ typedef struct process_s
     AVFrame* image_frame;                // Pointer to the RGB image video_frame.
     size_t image_size;                   // Calculated size of the image in bytes.
     uint8_t* buffer;                     // Pointer to the buffer for storing the RGB image data.
-    unsigned long long* sum_buffer;      // Buffer for summing pixel values across multiple frames.
+    uint32_t* sum_buffer;                // Sums of pixel values over at most MAX_FRAMES_TO_SUM frames.
     unsigned long long received_frames;  // Number of frames received from the stream.
     short got_first_i_frame;             // Flag indicating if the first I-frame has been received.
     int stream_read_status;              // Status of the stream reading (0: success, < 0: error).
@@ -54,7 +57,7 @@ typedef struct image_s
     int height;     // Height of the image in pixels.
 } image_t;
 
-image_t* get_raw_image(options_t* options);
+image_t* get_raw_image(options_t* options, short* stream_too_large);
 image_t* get_converted_image(options_t* options, image_t* raw_image);
 image_t* get_ppm_image(const uint8_t* data, size_t size, int width, int height);
 image_t* get_jpg_image(const uint8_t* data, size_t size, int width, int height, short quality);

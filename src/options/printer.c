@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | printer.c
     ::  ::          ::  ::    Created  | 2025-06-05
-          ::::  ::::          Modified | 2025-06-20
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -53,6 +53,7 @@ void print_options(const options_t* options)
     printf("Resize Width: %d pixels\n", options->resize_width);
     printf("Resize Width: %d pixels\n", options->resize_width);
     printf("Image Quality: %d\n", options->image_quality);
+    printf("Max Pixels: %lld\n", options->max_pixels);
     printf("Debug Mode: %s\n", options->debug ? "Enabled" : "Disabled");
     printf("Debug Step Interval: %d steps\n", options->debug_step);
     printf("Debug Directory: %s\n", options->debug_dir ? options->debug_dir : "NULL");

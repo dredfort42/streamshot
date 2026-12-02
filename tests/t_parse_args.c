@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | t_parse_args.c
     ::  ::          ::  ::    Created  | 2025-06-29
-          ::::  ::::          Modified | 2025-06-29
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -44,6 +44,7 @@ int _test_flag(int argc, char* test_name, char* argv[], int (*check_function)(op
     opts->resize_height = 0;
     opts->resize_width = 0;
     opts->image_quality = DEFAULT_IMAGE_QUALITY;
+    opts->max_pixels = DEFAULT_MAX_PIXELS;
     opts->debug = 0;
     opts->debug_step = DEFAULT_DEBUG_STEP;
     opts->debug_dir = strdup(DEFAULT_DEBUG_DIR);
@@ -639,6 +640,64 @@ int test_image_quality(void)
     return failed;
 }
 
+int check_max_pixels(options_t* opts)
+{
+    if (!opts || opts->max_pixels != 8294400)
+    {
+        printf("[" ANSI_RED "KO" ANSI_RESET
+               "] (f) parse_args: max pixels test failed | expected max_pixels to be 8294400, "
+               "got %lld\n",
+               opts ? opts->max_pixels : 0);
+        return 1;
+    }
+
+    return 0;
+}
+
+int check_invalid_max_pixels(options_t* opts)
+{
+    if (!opts || opts->max_pixels != -1)
+    {
+        printf("[" ANSI_RED "KO" ANSI_RESET
+               "] (f) parse_args: invalid max pixels test failed | expected max_pixels to be -1, "
+               "got %lld\n",
+               opts ? opts->max_pixels : 0);
+        return 1;
+    }
+
+    return 0;
+}
+
+int test_max_pixels(void)
+{
+    int failed = 0;
+
+    char* argv_long[] = {"prog", "--max-pixels", "8294400"};
+    failed += _test_flag(3, "max pixels long flag", argv_long, check_max_pixels, RTN_SUCCESS);
+
+    char* argv_long_equals[] = {"prog", "--max-pixels=8294400"};
+    failed += _test_flag(2, "max pixels long flag with equals", argv_long_equals, check_max_pixels,
+                         RTN_SUCCESS);
+
+    // Values that are not a non-negative integer are kept as -1 for validation to reject.
+    char* argv_letters[] = {"prog", "--max-pixels=8294400px"};
+    failed += _test_flag(2, "max pixels with letters", argv_letters, check_invalid_max_pixels,
+                         RTN_SUCCESS);
+
+    char* argv_negative[] = {"prog", "--max-pixels=-1"};
+    failed += _test_flag(2, "negative max pixels", argv_negative, check_invalid_max_pixels,
+                         RTN_SUCCESS);
+
+    char* argv_overflow[] = {"prog", "--max-pixels=99999999999999999999"};
+    failed += _test_flag(2, "max pixels overflow", argv_overflow, check_invalid_max_pixels,
+                         RTN_SUCCESS);
+
+    if (!failed)
+        printf("[" ANSI_GREEN "OK" ANSI_RESET "] (f) parse_args: max pixels test passed\n");
+
+    return failed;
+}
+
 int check_debug_flags(options_t* opts)
 {
     int failed = 0;
@@ -774,6 +833,7 @@ int check_invalid_flag(options_t* opts)
         opts->output_format != DEFAULT_OUTPUT_FORMAT ||
         opts->scale_factor != DEFAULT_SCALE_FACTOR || opts->resize_height != 0 ||
         opts->resize_width != 0 || opts->image_quality != DEFAULT_IMAGE_QUALITY ||
+        opts->max_pixels != DEFAULT_MAX_PIXELS ||
         opts->debug != 0 || opts->debug_step != DEFAULT_DEBUG_STEP ||
         strcmp(opts->debug_dir, DEFAULT_DEBUG_DIR))
     {
@@ -828,6 +888,7 @@ int test_parse_args(void)
     failed += test_output_format();
     failed += test_scale_and_resize();
     failed += test_image_quality();
+    failed += test_max_pixels();
     failed += test_debug_flags();
     failed += test_invalid_flag();
     failed += test_missing_value();

@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | read_frame.c
     ::  ::          ::  ::    Created  | 2025-06-19
-          ::::  ::::          Modified | 2026-11-29
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -117,6 +117,10 @@ short _read_frame(stream_t* stream, process_t* process, const options_t* options
             else if (!process->got_first_i_frame)
                 continue;
 
+            // The average divides by number_of_frames_to_read, and the sum buffer holds no more.
+            if (process->received_frames >= stream->number_of_frames_to_read)
+                continue;
+
             AVFrame* frame = process->video_frame;
             stream->sws_context = sws_getCachedContext(
                 stream->sws_context, frame->width, frame->height, frame->format,
@@ -133,7 +137,7 @@ short _read_frame(stream_t* stream, process_t* process, const options_t* options
             }
 
             for (size_t i = 0; process->image_frame->data[0] && i < process->image_size; ++i)
-                process->sum_buffer[i] += (unsigned long long)process->image_frame->data[0][i];
+                process->sum_buffer[i] += process->image_frame->data[0][i];
 
             process->received_frames++;
 

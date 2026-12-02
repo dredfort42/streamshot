@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | process.c
     ::  ::          ::  ::    Created  | 2025-06-16
-          ::::  ::::          Modified | 2025-06-20
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -116,8 +116,7 @@ process_t* _init_process(const stream_t* stream, const options_t* options)
         goto error;
     }
 
-    process->sum_buffer =
-        (unsigned long long*)calloc(process->image_size, sizeof(unsigned long long));
+    process->sum_buffer = (uint32_t*)calloc(process->image_size, sizeof(uint32_t));
     if (!process->sum_buffer)
     {
         write_msg_to_fd(STDERR_FILENO,

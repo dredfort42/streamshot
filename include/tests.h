@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | tests.h
     ::  ::          ::  ::    Created  | 2025-06-25
-          ::::  ::::          Modified | 2026-11-29
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -34,5 +34,6 @@ int test_validate_options(void);
 int test_scale_image(void);
 int test_context(void);
 int test_raw_image(void);
+int test_stream_info(void);
 
 #endif  // TESTS_H

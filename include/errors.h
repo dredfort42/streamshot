@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | errors.h
     ::  ::          ::  ::    Created  | 2025-06-05
-          ::::  ::::          Modified | 2025-06-20
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -22,6 +22,7 @@
 #define ERROR_INVALID_DEBUG_DIR "Error: Invalid debug directory specified."
 #define ERROR_INVALID_DEBUG_STEP "Error: Invalid debug step specified."
 #define ERROR_INVALID_EXPOSURE "Error: Invalid exposure value."
+#define ERROR_INVALID_MAX_PIXELS "Error: Invalid max pixels value."
 #define ERROR_INVALID_FPS "Error: Invalid FPS value specified."
 #define ERROR_INVALID_IMAGE_DIMENSIONS "Error: Invalid image dimensions specified."
 #define ERROR_INVALID_IMAGE_QUALITY "Error: Invalid image quality specified."
@@ -69,6 +70,7 @@
 #define ERROR_FAILED_TO_FORMAT_HEADER "Error: Failed to format image header."
 #define ERROR_FAILED_TO_GET_IMAGE_SIZE "Error: Failed to get image size."
 #define ERROR_FAILED_TO_INIT_RAW_IMAGE "Error: Failed to initialize raw image."
+#define ERROR_STREAM_TOO_LARGE "Error: Stream frame has more pixels than --max-pixels."
 #define ERROR_FAILED_TO_SCALE_IMAGE "Error: Failed to scale image."
 #define ERROR_LIBPNG_ERROR "Error: libpng encountered an error."
 
@@ -99,5 +101,6 @@
 /* Main Function Return Codes */
 #define MAIN_ERROR_CODE 1
 #define MAIN_SUCCESS_CODE 0
+#define MAIN_STREAM_TOO_LARGE_CODE 3  // The stream frame has more pixels than --max-pixels.
 
 #endif  // ERRORS_H

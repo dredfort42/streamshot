@@ -7,13 +7,14 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | parse_args.c
     ::  ::          ::  ::    Created  | 2025-06-07
-          ::::  ::::          Modified | 2025-06-29
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
 
 *******************************************************************/
 
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,6 +23,18 @@
 #include "errors.h"
 #include "options.h"
 #include "utilities.h"
+
+/* Parses a non-negative pixel count. Anything else becomes -1, which validation rejects. */
+static long long _parse_max_pixels(const char* value)
+{
+    char* end = NULL;
+    errno = 0;
+    long long pixels = strtoll(value, &end, 10);
+    if (errno || end == value || *end != '\0' || pixels < 0)
+        return -1;
+
+    return pixels;
+}
 
 typedef struct argument_s
 {
@@ -247,6 +260,8 @@ short parse_args(int argc, char* argv[], options_t* options)
         }
         else if (MATCH("-q", "--image-quality") && value && strlen(value) > 0)
             options->image_quality = atoi(value);
+        else if (MATCH("--max-pixels", "--max-pixels") && value && strlen(value) > 0)
+            options->max_pixels = _parse_max_pixels(value);
         else if (MATCH("-d", "--debug"))
             options->debug = 1;
         else if (MATCH("--debug-step", "--debug-step") && value && strlen(value) > 0)

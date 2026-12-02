@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | tests.c
     ::  ::          ::  ::    Created  | 2025-06-09
-          ::::  ::::          Modified | 2026-11-29
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -40,6 +40,7 @@ int main()
     failed += test_scale_image();
     failed += test_context();
     failed += test_raw_image();
+    failed += test_stream_info();
 
     printf("\n");
     if (failed)

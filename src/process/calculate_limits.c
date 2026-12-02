@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | calculate_limits.c
     ::  ::          ::  ::    Created  | 2025-06-16
-          ::::  ::::          Modified | 2025-06-19
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -66,11 +66,10 @@ short _number_of_frames_to_read(stream_t* stream, const options_t* options)
             return RTN_ERROR;
         }
 
-        stream->number_of_frames_to_read = (unsigned int)(options->exposure_sec * fps + 0.5);
-
-        unsigned long long safe_frame_limit = ULLONG_MAX / UINT8_MAX;
-        if (stream->number_of_frames_to_read > safe_frame_limit)
-            stream->number_of_frames_to_read = safe_frame_limit;
+        // Clamped as a double: a huge frame rate would overflow the conversion to unsigned int.
+        double frames = options->exposure_sec * fps + 0.5;
+        stream->number_of_frames_to_read =
+            frames < MAX_FRAMES_TO_SUM ? (unsigned int)frames : MAX_FRAMES_TO_SUM;
     }
 
     if (options->debug)

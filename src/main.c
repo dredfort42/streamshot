@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | main.c
     ::  ::          ::  ::    Created  | 2025-06-04
-          ::::  ::::          Modified | 2025-06-20
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -60,10 +60,11 @@ int main(int argc, char* argv[])
         goto end;
     }
 
-    raw_image = get_raw_image(options);
+    short stream_too_large = 0;
+    raw_image = get_raw_image(options, &stream_too_large);
     if (!raw_image)
     {
-        error_code = MAIN_ERROR_CODE;
+        error_code = stream_too_large ? MAIN_STREAM_TOO_LARGE_CODE : MAIN_ERROR_CODE;
         goto end;
     }
 

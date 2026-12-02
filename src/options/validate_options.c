@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | validate_options.c
     ::  ::          ::  ::    Created  | 2025-06-09
-          ::::  ::::          Modified | 2025-06-28
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -141,6 +141,17 @@ static short _validate_image_quality(int image_quality)
     return RTN_SUCCESS;
 }
 
+static short _validate_max_pixels(long long max_pixels)
+{
+    if (max_pixels < 0)
+    {
+        write_msg_to_fd(STDERR_FILENO, "(f) validate_max_pixels | " ERROR_INVALID_MAX_PIXELS "\n");
+        return RTN_ERROR;
+    }
+
+    return RTN_SUCCESS;
+}
+
 static short _validate_debug_step(int debug_step)
 {
     if (debug_step < 1)
@@ -211,6 +222,7 @@ short validate_options(const options_t* options)
     result |= _validate_resize_height(options->resize_height);
     result |= _validate_resize_width(options->resize_width);
     result |= _validate_image_quality(options->image_quality);
+    result |= _validate_max_pixels(options->max_pixels);
     if (options->debug)
     {
         result |= _validate_debug_step(options->debug_step);

@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | t_raw_image.c
     ::  ::          ::  ::    Created  | 2026-11-29
-          ::::  ::::          Modified | 2026-11-29
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -32,7 +32,7 @@ image_t* _init_raw_image(const process_t* process, const stream_t* stream,
 
 int test_raw_image(void)
 {
-    unsigned long long sum_buffer[T_SIZE];
+    uint32_t sum_buffer[T_SIZE];
     for (size_t i = 0; i < T_SIZE; ++i) sum_buffer[i] = i * T_FRAMES;
 
     process_t process;

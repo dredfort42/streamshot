@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | get_raw_image.c
     ::  ::          ::  ::    Created  | 2025-06-19
-          ::::  ::::          Modified | 2025-06-29
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -72,28 +72,69 @@ static short _check_process_status(const process_t* process, const stream_t* str
 }
 
 /**
+ * @brief Reports the stream's frame size and codec on stderr, and checks it against --max-pixels.
+ *
+ * It runs before the frame buffers are allocated, so a stream too large for the caller's memory
+ * budget is refused while the worker still uses little memory.
+ *
+ * @param stream            Pointer to the opened stream.
+ * @param options           Pointer to the options_t structure containing configuration options.
+ * @param stream_too_large  Set to 1 if the frame has more pixels than options->max_pixels.
+ *
+ * @return 0 if the frame fits, -1 otherwise.
+ */
+short _check_frame_size(const stream_t* stream, const options_t* options, short* stream_too_large)
+{
+    const AVCodecContext* codec_context = stream->codec_context;
+    char msg[256];
+
+    if (format_stream_info(msg, sizeof(msg), codec_context->width, codec_context->height,
+                           avcodec_get_name(codec_context->codec_id)) > 0)
+        write_msg_to_fd(STDERR_FILENO, msg);
+
+    if (!exceeds_max_pixels(codec_context->width, codec_context->height, options->max_pixels))
+        return RTN_SUCCESS;
+
+    snprintf(msg, sizeof(msg), "(f) get_raw_image | " ERROR_STREAM_TOO_LARGE " (%dx%d > %lld)\n",
+             codec_context->width, codec_context->height, options->max_pixels);
+    write_msg_to_fd(STDERR_FILENO, msg);
+    *stream_too_large = 1;
+    return RTN_ERROR;
+}
+
+/**
  * @brief Retrieves a raw image from a stream based on the provided options.
  *
  * This function initializes the necessary stream and process structures,
  * reads frames from an RTSP stream according to the specified options,
  * and constructs a raw image from the received data.
  *
- * @param options  Pointer to the options_t structure containing configuration options.
+ * @param options           Pointer to the options_t structure containing configuration options.
+ * @param stream_too_large  Set to 1 if the stream was refused for having more pixels than
+ *                          --max-pixels, to 0 otherwise.
  *
  * @return Pointer to a image_t structure containing the image data,
  *         or NULL if an error occurred during the process.
  */
-image_t* get_raw_image(options_t* options)
+image_t* get_raw_image(options_t* options, short* stream_too_large)
 {
-    if (!options)
+    if (!options || !stream_too_large)
     {
         write_msg_to_fd(STDERR_FILENO, "(f) get_streamshot | " ERROR_INVALID_ARGUMENTS "\n");
         return NULL;
     }
 
+    *stream_too_large = 0;
+
     stream_t* stream = get_stream(options);
     if (stream == NULL)
         return NULL;
+
+    if (_check_frame_size(stream, options, stream_too_large))
+    {
+        free_stream(stream);
+        return NULL;
+    }
 
     process_t* process = _init_process(stream, options);
     if (!process)

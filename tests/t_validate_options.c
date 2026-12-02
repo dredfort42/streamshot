@@ -8,7 +8,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | t_validate_options.c
     ::  ::          ::  ::    Created  | 2025-06-29
-          ::::  ::::          Modified | 2025-06-29
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -611,6 +611,44 @@ int test_invalid_image_quality(void)
     return failed;
 }
 
+int test_max_pixels_option(void)
+{
+    int failed = 0;
+    options_t* opts = make_valid_options();
+
+    opts->max_pixels = -1;
+    short ret = validate_options(opts);
+    if (ret != RTN_ERROR)
+    {
+        printf("[" ANSI_RED "KO" ANSI_RESET
+               "] (f) validate_options: max pixels test failed | expected return code %d for -1, "
+               "got %d\n",
+               RTN_ERROR, ret);
+        failed++;
+    }
+
+    long long valid[] = {0, 1, 8294400};
+    for (size_t i = 0; i < sizeof(valid) / sizeof(valid[0]); ++i)
+    {
+        opts->max_pixels = valid[i];
+        ret = validate_options(opts);
+        if (ret != RTN_SUCCESS)
+        {
+            printf("[" ANSI_RED "KO" ANSI_RESET
+                   "] (f) validate_options: max pixels test failed | expected return code %d for "
+                   "%lld, got %d\n",
+                   RTN_SUCCESS, valid[i], ret);
+            failed++;
+        }
+    }
+
+    free(opts);
+    if (!failed)
+        printf("[" ANSI_GREEN "OK" ANSI_RESET "] (f) validate_options: max pixels test passed\n");
+
+    return failed;
+}
+
 int test_debug_options(void)
 {
     int failed = 0;
@@ -687,6 +725,7 @@ int test_validate_options(void)
     failed += test_invalid_resize_height();
     failed += test_invalid_resize_width();
     failed += test_invalid_image_quality();
+    failed += test_max_pixels_option();
     failed += test_debug_options();
     return failed;
 }

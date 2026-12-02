@@ -7,7 +7,7 @@
     ::::::::::::::::::::::
     ::  ::::::::::::::  ::    File     | stream.h
     ::  ::          ::  ::    Created  | 2025-06-06
-          ::::  ::::          Modified | 2026-11-29
+          ::::  ::::          Modified | 2026-12-02
 
     GitHub:   https://github.com/dredfort42
     LinkedIn: https://linkedin.com/in/novikov-da
@@ -36,6 +36,8 @@ typedef struct stream_s
 } stream_t;
 
 stream_t* get_stream(options_t* options);
+short exceeds_max_pixels(int width, int height, long long max_pixels);
+int format_stream_info(char* buf, size_t size, int width, int height, const char* codec);
 void free_stream(stream_t* stream);
 
 #endif  // STREAM_H
